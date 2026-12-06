@@ -184,3 +184,30 @@ Released under the **MIT License**. Full notices and upstream license text are i
 - **[PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet)** (MIT) — 106-action taxonomy inspiration, A/B double-buffered rendering pipeline, solar/lunar festival context, and damped drag/throw physics.
 
 > **Disclaimer**: Gemini-chan is a community fan-art character and is **not an official Google or Gemini mascot**. Assets are provided strictly for personal desktop customization and non-commercial open-source sharing.
+
+---
+
+## 🔥 Recommended: Pair with Antigravity Enhancement Suite!
+
+While this repo works great standalone if you only want the desktop companion, **for the best overall Google Antigravity 2.0 experience we strongly recommend using our full modular suite: [Antigravity Enhancement Suite](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite)!**
+
+<p align="center">
+  <a href="https://github.com/Chenxuan-Xie/antigravity-enhancement-suite">
+    <img src="https://img.shields.io/badge/Recommended-Antigravity%20Enhancement%20Suite%20(19%20Modules)-D97757?style=for-the-badge&logo=github" alt="Antigravity Enhancement Suite" />
+  </a>
+</p>
+
+### Why use Gemini-chan inside the full suite?
+
+1. **Same Gemini-chan v4.0 Built Right In** — Includes the exact same pet runtime & 106-action pack with one-click live toggle in the Control Center (zero duplicate setup, zero `app.asar` patching).
+2. **Live Account Quota Reactions** — Paired with the suite's `accounts` module, Gemini-chan's 6 balance/quota animations (`bal_full` → `bal_zero`) react to your real Google account quota instead of just random playback.
+3. **Pixel-Matched Dual Themes & Full Localization** — All 106 WebMs were alpha-checked against the suite's **Claude Warm Parchment (`#FAF9F5`) & Charcoal (`#1F1E1D`)** themes, paired with **3,059+ auto-synced Chinese UI translations**.
+4. **19 Modular Pick-and-Choose Features (Zero Bundling)** — Seamless multi-account hot-switching, custom API proxy routing & benchmark racing, exact Token usage telemetry (`Alt+T`, SQLite/Protobuf read-only), context health & KV cache monitor (`Alt+H`), command palette (`Alt+K`), full-text history search & Brain cleaner (`Alt+F`), universal sidebar file preview, secret-leak guard, smart notifications, and 6-way network diagnostics.
+
+### Quick Install (Interactive 19-Module Wizard)
+
+```powershell
+& { $installer = Join-Path $env:TEMP 'agy-suite-install.ps1'; Invoke-WebRequest 'https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-enhancement-suite/main/install-online.ps1' -OutFile $installer; powershell -NoProfile -ExecutionPolicy Bypass -File $installer }
+```
+
+> 👉 **Repository**: **[https://github.com/Chenxuan-Xie/antigravity-enhancement-suite](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite)** — If you enjoy Gemini-chan or the suite, a ⭐ **Star** is always appreciated!

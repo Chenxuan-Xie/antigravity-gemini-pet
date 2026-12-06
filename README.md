@@ -336,9 +336,37 @@ powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -Purge
 
 ---
 
-## 🌟 想要更多 Antigravity 2.0 增强功能？
+## 🔥 强烈推荐：搭配 Antigravity 全能增强套件一起使用！
 
-欢迎查看姊妹项目 **[Chenxuan-Xie/antigravity-enhancement-suite](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite)** — 一站式模块化增强套件（19 项功能按需勾选）：
-- 🎨 **Claude 暖羊皮纸 / 炭黑双色皮肤** · 🌐 **3,059 词条全量中文汉化**
-- 👥 **多账号无感热切** · 🔌 **第三方 API 中转站接入** · 📊 **精确 Token 用量与成本统计**
-- 🔍 **历史检索与 Brain 清理** · 🩺 **上下文健康 / KV 缓存透视** · 🌐 **6 维网络体检**
+虽然本仓库支持**单独轻量安装**「Gemini 娘」桌面宠物，但如果你是 **Google Antigravity 2.0** 的日常重度用户，**我们更推荐直接安装 / 搭配我们的完整开源套件 —— [Antigravity Enhancement Suite](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite)** 一起使用，体验会完整得多！
+
+<p align="center">
+  <a href="https://github.com/Chenxuan-Xie/antigravity-enhancement-suite">
+    <img src="https://img.shields.io/badge/%E6%8E%A8%E8%8D%90%E6%90%AD%E9%85%8D-Antigravity%20Enhancement%20Suite%20(19%20%E6%A8%A1%E5%9D%97)-D97757?style=for-the-badge&logo=github" alt="Antigravity Enhancement Suite" />
+  </a>
+</p>
+
+### 为什么推荐直接上完整套件？
+
+1. 🐾 **原生内置同款 Gemini 娘 v4.0（无需重复安装）**
+   - 套件已直接内置本仓库同款桌宠与 106 动作高清扩展包，可在侧边栏「控制中心」一键热启停；若你已下载过 `106` 动作包，也可直接复用，**零冲突、零改写 `app.asar`**。
+2. 💰 **解锁 6 档账号额度实时联动**
+   - 单独安装时「余额/额度」动画（`bal_full` → `bal_zero`）仅作为随机/点播动作；搭配套件的**多账号模块 (`accounts`)** 后，Gemini 娘会自动感知你当前 Google 账号的真实配额余量！
+3. 🎨 **双色皮肤视觉绝配 + 3,059 词条全量中文汉化**
+   - 本仓库全部 106 款动画均在套件的 **Claude 羊皮纸暖白 (`#FAF9F5`) / 暖炭黑 (`#1F1E1D`) 双色护眼皮肤**下逐帧精抠质检，配合自动同步的 **3,059+ 中文汉化**，整体观感最和谐统一。
+4. ⚡ **19 项真模块化增强按需勾选（未勾选零捆绑）**
+   - 👥 **多账号秒级热切换**（保留当前对话无感切换 + 配额胶囊）
+   - 🔌 **第三方 API 中转站接入**（6 大预设共享密钥、批量导入、全模型并发测速赛马、同会话无缝衔接）
+   - 📊 **精确 Token 用量统计中心 (`Alt+T`)**（本地只读解析 SQLite/Protobuf 零重复计数，支持 CSV/JSON 导出）
+   - 🧠 **上下文健康 / KV 缓存透视 (`Alt+H`)**（实时 `tok/s` 测速 + Prompt Cache 断崖告警）
+   - 🧭 **效率与诊断全家桶**：`Alt+K` 命令面板 · `Alt+F` 跨会话全文检索与 Brain 清理 · `Alt+P` 参数化提示词 · `Alt+B` 暂存匣 · 万能文件预览（PDF/Office/ZIP/ipynb）· 密钥防泄露护盾 · 智能防打扰通知 · 6 维网络体检医生。
+
+### ⚡ 一行命令体验完整套件（图形化勾选安装）
+
+```powershell
+# 打开 19 模块可视化安装向导（推荐，已包含 Gemini 娘桌宠）
+& { $installer = Join-Path $env:TEMP 'agy-suite-install.ps1'; Invoke-WebRequest 'https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-enhancement-suite/main/install-online.ps1' -OutFile $installer; powershell -NoProfile -ExecutionPolicy Bypass -File $installer }
+```
+
+> 👉 **项目直达**：**[https://github.com/Chenxuan-Xie/antigravity-enhancement-suite](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite)**  
+> 觉得 Gemini 娘或增强套件好用的话，欢迎给两个仓库都点个 ⭐ **Star** 支持一下！
