@@ -1,0 +1,30 @@
+{
+  "name": "antigravity-gemini-pet",
+  "version": "4.0.0",
+  "description": "Standalone Gemini-chan desktop companion for Google Antigravity 2.0 (106 native 720p 24fps VP9-Alpha animations, zero app.asar modification).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chenxuan-Xie/antigravity-gemini-pet.git"
+  },
+  "homepage": "https://github.com/Chenxuan-Xie/antigravity-gemini-pet#readme",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "server": "node core/pet-server.mjs",
+    "boot": "node tools/boot-pet.cjs",
+    "launch": "node tools/launch-pet.cjs",
+    "install-pet": "node tools/install-pet.cjs",
+    "uninstall-pet": "node tools/uninstall-pet.cjs",
+    "test": "node tests/regression.mjs"
+  },
+  "keywords": [
+    "antigravity",
+    "desktop-pet",
+    "gemini",
+    "ai",
+    "anime",
+    "vp9-alpha"
+  ]
+}
