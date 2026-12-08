@@ -82,13 +82,17 @@ async function uninstallPet(rawOptions = {}) {
   }
 
   let shortcutResult = { restored: [], missing: [] };
-  if (!rawOptions.noShortcuts && process.platform === 'win32') {
-    log('[2/3] 正在还原 Antigravity 原始快捷方式...');
+  if (!rawOptions.noShortcuts && (process.platform === 'win32' || process.platform === 'darwin')) {
+    log(process.platform === 'darwin'
+      ? '[2/3] 正在移除 macOS 独立启动器（Antigravity Pet.app 与 .command）...'
+      : '[2/3] 正在还原 Antigravity 原始快捷方式...');
     shortcutResult = restoreShortcuts(runtimeDir);
     if (shortcutResult.restored.length > 0) {
-      log(`      已无损还原 ${shortcutResult.restored.length} 个原始快捷方式。`);
+      log(process.platform === 'darwin'
+        ? `      已移除 ${shortcutResult.restored.join(', ')}。`
+        : `      已无损还原 ${shortcutResult.restored.length} 个原始快捷方式。`);
     } else {
-      log('      无需还原的快捷方式备份。');
+      log('      无需还原的启动器或快捷方式。');
     }
   } else {
     log('[2/3] 已跳过快捷方式还原。');

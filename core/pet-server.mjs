@@ -468,27 +468,43 @@ export function createPetServer(options = {}) {
   return { server, runtimeRoot, assetsRoot, prefsFile, startedAt };
 }
 
-function isAntigravityRunningWin32() {
+function isAntigravityRunning() {
   return new Promise((resolve) => {
-    execFile(
-      'tasklist.exe',
-      ['/FI', 'IMAGENAME eq Antigravity.exe', '/NH', '/FO', 'CSV'],
-      { windowsHide: true, timeout: 4000 },
-      (err, stdout) => {
-        if (err) return resolve(true); // 探测失败时保守认为仍在运行
-        resolve(/Antigravity\.exe/i.test(stdout || ''));
-      },
-    );
+    if (process.platform === 'win32') {
+      execFile(
+        'tasklist.exe',
+        ['/FI', 'IMAGENAME eq Antigravity.exe', '/NH', '/FO', 'CSV'],
+        { windowsHide: true, timeout: 4000 },
+        (err, stdout) => {
+          if (err) return resolve(true); // 探测失败时保守认为仍在运行
+          resolve(/Antigravity\.exe/i.test(stdout || ''));
+        },
+      );
+      return;
+    }
+    if (process.platform === 'darwin') {
+      execFile(
+        'ps',
+        ['-axo', 'comm='],
+        { timeout: 4000 },
+        (err, stdout) => {
+          if (err) return resolve(true);
+          resolve(/Antigravity\.app\/Contents\/MacOS\//i.test(stdout || ''));
+        },
+      );
+      return;
+    }
+    resolve(true);
   });
 }
 
 function startAppWatchdog(server) {
-  if (process.platform !== 'win32') return null;
+  if (process.platform !== 'win32' && process.platform !== 'darwin') return null;
   let seenRunning = false;
   let missCount = 0;
   const startedAt = Date.now();
   const timer = setInterval(async () => {
-    const running = await isAntigravityRunningWin32();
+    const running = await isAntigravityRunning();
     if (running) {
       seenRunning = true;
       missCount = 0;

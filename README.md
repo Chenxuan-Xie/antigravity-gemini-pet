@@ -11,7 +11,8 @@
   <img src="https://img.shields.io/badge/animations-106%20HD%20WebM%20(Core%2018%20内置)-ec4899?style=flat-square" alt="106 HD WebMs" />
   <img src="https://img.shields.io/badge/video-720p%2024fps%20VP9--Alpha-06b6d4?style=flat-square" alt="720p 24fps VP9-Alpha" />
   <img src="https://img.shields.io/badge/app.asar-零改写%20Zero--Patch-10b981?style=flat-square" alt="Zero app.asar Patch" />
-  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4?style=flat-square" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/Windows-10%2F11-0078d4?style=flat-square" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/macOS-12%2B%20Beta-1f2937?style=flat-square&logo=apple" alt="macOS 12+ Beta" />
   <img src="https://img.shields.io/badge/node-%3E%3D22-339933?style=flat-square" alt="Node.js 22+" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
 </p>
@@ -89,32 +90,37 @@
 
 ### 环境要求
 
-- **操作系统**：Windows 10 / 11
+- **操作系统**：**Windows 10 / 11** 或 **macOS 12+（Apple Silicon / Intel）**
 - **宿主应用**：Google Antigravity 2.0
-- **运行环境**：[Node.js 22 LTS 或更高版本](https://nodejs.org/)（纯零第三方 npm 依赖；可用 `winget install OpenJS.NodeJS.LTS` 快速安装）
+- **运行环境**：[Node.js 22 LTS 或更高版本](https://nodejs.org/)（零第三方 npm 依赖；Windows 可 `winget install OpenJS.NodeJS.LTS`，macOS 可 `brew install node@22`）
 
-### 方式一：PowerShell 一行命令在线安装（推荐）
+### 📦 按系统选择对应版本（[前往 Releases 下载独立安装包](https://github.com/Chenxuan-Xie/antigravity-gemini-pet/releases)）
 
-打开 PowerShell 执行（默认安装到 `~/.gemini/antigravity-gemini-pet`，内置 **核心 18 款** 高频透明动画）：
+| 系统版本 | 独立安装包 | 安装方式 |
+| :--- | :--- | :--- |
+| **🪟 Windows 10 / 11** | `antigravity-gemini-pet-windows-v4.0.0.zip` | 解压后双击 **`双击一键安装.cmd`**（或运行 `install.ps1`） |
+| **🍎 macOS 12+ (Beta)** | `antigravity-gemini-pet-macos-v4.0.0.tar.gz` | 解压后运行 **`bash ./install.sh`**（或右键打开 `双击一键安装.command`） |
+
+### ⚡ 或使用在线一行命令安装（免手动下载，推荐）
+
+**🪟 Windows（PowerShell）：**
 
 ```powershell
 irm https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-online.ps1 | iex
 ```
 
-### 方式二：下载源码 / ZIP 双击安装
+**🍎 macOS（Terminal · 零改动 `Antigravity.app` 代码签名）：**
 
-1. 点击页面右上角 **Code → Download ZIP** 并解压（或 `git clone https://github.com/Chenxuan-Xie/antigravity-gemini-pet.git`）。
-2. 双击运行 **`双击一键安装.cmd`**（或执行 `powershell -ExecutionPolicy Bypass -File .\install.ps1`）。
-3. 若安装时想一步到位直接下载全量 106 款高清动画，可附加 `-WithFullPack`：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithFullPack
+```bash
+curl -fsSL https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-online.sh | bash
 ```
 
+*(本地安装时若想一步到位顺便下载全量 106 款动画：Windows 加 `-WithFullPack`，macOS 加 `--with-full-pack`。)*
+
 > **安装器会做什么？**
-> 1. 将独立运行时复制到 `~/.gemini/antigravity-gemini-pet`（重复安装自动保留你的偏好设置和已下载的额外 `.webm` 动画）。
-> 2. 逐字节备份桌面 / 开始菜单的 `Antigravity.lnk` 至 `data/shortcut-backups/`，将其无感包装为静默启动器（追加 `--remote-debugging-port=0 --remote-debugging-address=127.0.0.1` 并自动透传系统代理，**绝不修改 `app.asar`**）。
-> 3. 若当前已通过调试端口运行 Antigravity，立即热挂载生效；否则下次双击桌面图标启动即可看到 Gemini 娘！
+> 1. 将独立运行时复制到 `~/.gemini/antigravity-gemini-pet`（重复安装自动保留偏好设置与已下载的额外 `.webm` 动画）。
+> 2. **Windows**：逐字节备份并无感包装桌面 / 开始菜单的 `Antigravity.lnk`；**macOS**：绝不写入 `/Applications/Antigravity.app` 内部，而是生成独立启动器 **`~/Applications/Antigravity Pet.app`**（复制官方图标，可拖入 Dock 常驻，完整保留 Apple 代码签名）。
+> 3. 均通过 `--remote-debugging-port=0 --remote-debugging-address=127.0.0.1` 与实时系统代理（Windows 注册表 / macOS `scutil`）无侵入挂载。
 
 ---
 
@@ -123,16 +129,28 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithFullPack
 仓库本体为了保持克隆轻快，默认内置 **核心 18 款** 高频动画（待机、拖拽、5 组点击、4 组移动转向、6 态工作联动、吃 Token，约 `55 MB`）。  
 运行下方任意一种方式，即可下载安装全部 **106 款原生 720p 24fps VP9-Alpha 透明动画**（压缩包约 `356 MB`，复用 [GitHub Release `pet-pack-v4.0`](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite/releases/tag/pet-pack-v4.0)）：
 
-**在线一键安装（自动识别独立版与完整增强套件目录）：**
+**在线一键安装（双平台均自动识别独立版与完整增强套件目录）：**
 
 ```powershell
+# Windows (PowerShell)
 irm https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-full-pack.ps1 | iex
+```
+
+```bash
+# macOS (Terminal)
+curl -fsSL https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-full-pack.sh | bash
 ```
 
 **离线安装（适合浏览器先手动下载 `gemini-pet-v4-106-hd-pack.zip`）：**
 
 ```powershell
+# Windows
 powershell -ExecutionPolicy Bypass -File .\install-full-pack.ps1 -ZipPath "D:\Downloads\gemini-pet-v4-106-hd-pack.zip"
+```
+
+```bash
+# macOS
+bash ./install-full-pack.sh --zip ~/Downloads/gemini-pet-v4-106-hd-pack.zip
 ```
 
 > 🔄 **无需重启热生效**：解压完成后，运行中的桌宠会在 **45 秒内自动扫描新素材**；也可以右键 Gemini 娘点击 **「🔄 重新扫描素材」** 立刻解锁全部 `106/106` 动作！
@@ -311,17 +329,10 @@ antigravity-gemini-pet/
 
 ## 🧹 无损卸载
 
-双击 **`双击一键卸载.cmd`**，或在 PowerShell 运行：
+- **🪟 Windows**：双击 **`双击一键卸载.cmd`**，或在 PowerShell 运行 `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`（追加 `-Purge` 彻底清空偏好与素材）
+- **🍎 macOS**：运行 `bash ~/.gemini/antigravity-gemini-pet/uninstall.sh`（自动移除 `~/Applications/Antigravity Pet.app`；追加 `--purge` 彻底清空偏好与素材）
 
-```powershell
-# 默认卸载：停止独立服务、逐字节还原桌面/开始菜单原始快捷方式（保留偏好与已下载的 106 动作包）
-powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
-
-# 彻底清理：同时删除偏好设置与全部动画素材
-powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -Purge
-```
-
-> 官方 `app.asar` 自始至终未被修改，卸载后即刻恢复 100% 原生状态。
+> 官方 `app.asar` 与 macOS `.app` 代码签名自始至终未被修改，卸载后即刻恢复 100% 原生状态。
 
 ---
 

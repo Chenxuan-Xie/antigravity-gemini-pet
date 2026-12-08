@@ -1,0 +1,122 @@
+name: Release Windows & macOS packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v4.0.0)'
+        required: true
+        default: 'v4.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build separate Windows (.zip) & macOS (.tar.gz) packages
+        id: pkg
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          DIST="$RUNNER_TEMP/dist"
+          WIN_DIR="$DIST/antigravity-gemini-pet-windows-${TAG}"
+          MAC_DIR="$DIST/antigravity-gemini-pet-macos-${TAG}"
+          mkdir -p "$WIN_DIR" "$MAC_DIR"
+
+          # Windows 专属安装包（仅保留 .ps1 / .cmd / .vbs 与核心跨平台文件）
+          cp -r core assets tools "$WIN_DIR/"
+          cp README.md LICENSE THIRD_PARTY_LICENSES.md package.json "$WIN_DIR/"
+          mkdir -p "$WIN_DIR/docs"
+          cp docs/README_en.md "$WIN_DIR/docs/"
+          cp install.ps1 install-online.ps1 uninstall.ps1 install-full-pack.ps1 "双击一键安装.cmd" "双击一键卸载.cmd" "$WIN_DIR/"
+
+          # macOS 专属安装包（仅保留 .sh / .command 与核心跨平台文件，保留 0755 可执行位）
+          cp -r core assets tools "$MAC_DIR/"
+          rm -f "$MAC_DIR/tools/start-pet-silent.vbs"
+          cp README.md LICENSE THIRD_PARTY_LICENSES.md package.json "$MAC_DIR/"
+          mkdir -p "$MAC_DIR/docs"
+          cp docs/README_en.md "$MAC_DIR/docs/"
+          cp install.sh install-online.sh uninstall.sh install-full-pack.sh "双击一键安装.command" "双击一键卸载.command" "$MAC_DIR/"
+          chmod 755 "$MAC_DIR"/*.sh "$MAC_DIR"/*.command
+
+          # 校验两个包的核心脚本语法
+          node --check "$WIN_DIR/core/pet-server.mjs" "$WIN_DIR/tools/install-pet.cjs"
+          node --check "$MAC_DIR/core/pet-server.mjs" "$MAC_DIR/tools/install-pet.cjs"
+          bash -n "$MAC_DIR/install.sh" "$MAC_DIR/uninstall.sh" "$MAC_DIR/install-full-pack.sh"
+
+          cd "$DIST"
+          WIN_ZIP="antigravity-gemini-pet-windows-${TAG}.zip"
+          MAC_TGZ="antigravity-gemini-pet-macos-${TAG}.tar.gz"
+          zip -q -r "$WIN_ZIP" "antigravity-gemini-pet-windows-${TAG}"
+          tar -czf "$MAC_TGZ" "antigravity-gemini-pet-macos-${TAG}"
+          sha256sum "$WIN_ZIP" "$MAC_TGZ" > SHA256SUMS.txt
+          ls -lh "$WIN_ZIP" "$MAC_TGZ" SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+        run: |
+          set -euo pipefail
+          DIST="$RUNNER_TEMP/dist"
+          NOTES="$RUNNER_TEMP/release-notes.md"
+          cat <<EOF > "$NOTES"
+          ## 🐾 Antigravity Gemini 娘桌面伴侣 ${TAG}（Windows / macOS 双版本）
+
+          均内置 **核心 18 款 720p 24fps VP9-Alpha 透明真动画**，零改写官方 \`app.asar\` 与 macOS \`.app\` 代码签名。需要 **Node.js 22+**。
+
+          ### 📦 请按系统下载对应版本
+
+          | 系统 | 安装包 | 安装方式 |
+          | :--- | :--- | :--- |
+          | **🪟 Windows 10/11** | \`antigravity-gemini-pet-windows-${TAG}.zip\` | 解压后双击 **\`双击一键安装.cmd\`**（或运行 \`install.ps1\`） |
+          | **🍎 macOS 12+ (Apple Silicon / Intel)** | \`antigravity-gemini-pet-macos-${TAG}.tar.gz\` | 解压后在终端运行 **\`bash ./install.sh\`**（或右键打开 \`双击一键安装.command\`），安装后通过 **\`~/Applications/Antigravity Pet.app\`** 启动 |
+
+          ### ⚡ 或直接在线一行安装（免手动下载）
+
+          **Windows (PowerShell):**
+          \`\`\`powershell
+          irm https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-online.ps1 | iex
+          \`\`\`
+
+          **macOS (Terminal):**
+          \`\`\`bash
+          curl -fsSL https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-online.sh | bash
+          \`\`\`
+
+          ### 🎬 可选：全量 106 动作高清扩展包（~356 MB，双平台通用）
+          复用 [\`pet-pack-v4.0\`](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite/releases/tag/pet-pack-v4.0) 动画包，运行包内 \`install-full-pack.ps1\`（Windows）或 \`install-full-pack.sh\`（macOS）即可免重启热解锁全部 106 款动画。
+
+          > **完整性校验**：下载后可对照附件 \`SHA256SUMS.txt\` 校验 SHA-256。
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "$DIST/antigravity-gemini-pet-windows-${TAG}.zip" \
+              "$DIST/antigravity-gemini-pet-macos-${TAG}.tar.gz" \
+              "$DIST/SHA256SUMS.txt" \
+              --clobber
+            gh release edit "$TAG" --title "🐾 Gemini 娘桌面伴侣 ${TAG}（Windows / macOS 双平台版）" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" \
+              "$DIST/antigravity-gemini-pet-windows-${TAG}.zip" \
+              "$DIST/antigravity-gemini-pet-macos-${TAG}.tar.gz" \
+              "$DIST/SHA256SUMS.txt" \
+              --title "🐾 Gemini 娘桌面伴侣 ${TAG}（Windows / macOS 双平台版）" \
+              --notes-file "$NOTES"
+          fi

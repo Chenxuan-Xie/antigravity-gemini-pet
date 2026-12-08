@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  verify-windows:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -22,5 +22,19 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run regression tests (Node + PowerShell 5.1 parser)
+      - name: Run regression tests (Windows + PowerShell 5.1 parser)
+        run: node tests/regression.mjs
+
+  verify-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run regression tests (macOS Bash 3.2 + .app bundle + plutil)
         run: node tests/regression.mjs

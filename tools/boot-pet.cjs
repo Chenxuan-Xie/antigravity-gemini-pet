@@ -12,15 +12,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { discoverCdp, isCommittedAppFrame } = require('./cdp-discovery.cjs');
-const { resolveNodeBin } = require('./agy-paths.cjs');
+const { resolveNodeBin, resolveAppDataDir } = require('./agy-paths.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const SERVER_SCRIPT = path.join(ROOT_DIR, 'core', 'pet-server.mjs');
 const WIDGET_SCRIPT = path.join(ROOT_DIR, 'core', 'pet-widget.js');
 const DEFAULT_PORT = Number(process.env.AGY_PET_PORT || 19823);
-const DEFAULT_PORT_FILE = process.env.APPDATA
-  ? path.join(process.env.APPDATA, 'Antigravity', 'DevToolsActivePort')
-  : '';
+const DEFAULT_PORT_FILE = path.join(resolveAppDataDir(), 'DevToolsActivePort');
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));

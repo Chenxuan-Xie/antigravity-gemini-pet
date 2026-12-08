@@ -278,6 +278,74 @@ async function run() {
     }
   });
 
+  await test('所有 .sh 与 .command 脚本为纯 LF、无 BOM 且兼容 macOS Bash 3.2', () => {
+    const shFiles = [
+      'install.sh',
+      'install-online.sh',
+      'uninstall.sh',
+      'install-full-pack.sh',
+      '双击一键安装.command',
+      '双击一键卸载.command',
+    ];
+    for (const rel of shFiles) {
+      const abs = path.join(ROOT, rel);
+      assert.ok(fs.existsSync(abs), `缺少 macOS 脚本: ${rel}`);
+      const buf = fs.readFileSync(abs);
+      assert.ok(!(buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf), `${rel} 不得包含 UTF-8 BOM`);
+      assert.ok(!buf.includes(0x0d), `${rel} 必须使用纯 LF 换行`);
+      const text = buf.toString('utf8');
+      assert.ok(!/\bdeclare\s+-A\b|\bmapfile\b|\breadarray\b|\$\{[A-Za-z0-9_]+,,\}/.test(text), `${rel} 需兼容 macOS Bash 3.2`);
+      const unbraced = text.match(/\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7F]/);
+      assert.ok(!unbraced, `${rel} 存在紧跟非 ASCII 字符的裸变量 (${unbraced?.[0]})，请改为 \${VAR}`);
+      if (process.platform === 'darwin') {
+        execFileSync('/bin/bash', ['-n', abs], { stdio: 'pipe' });
+      }
+    }
+  });
+
+  if (process.platform === 'darwin') {
+    await test('[macOS] 端到端 install.sh、Antigravity Pet.app plutil 校验与 uninstall.sh', () => {
+      const macTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-pet-mac-'));
+      try {
+        const mockApp = path.join(macTmp, 'Antigravity.app');
+        const mockRes = path.join(mockApp, 'Contents', 'Resources');
+        const mockMacos = path.join(mockApp, 'Contents', 'MacOS');
+        fs.mkdirSync(mockRes, { recursive: true });
+        fs.mkdirSync(mockMacos, { recursive: true });
+        fs.writeFileSync(path.join(mockRes, 'app.asar'), Buffer.from('mock-asar'));
+        fs.writeFileSync(path.join(mockRes, 'antigravity.icns'), Buffer.from('mock-icns'));
+        fs.writeFileSync(path.join(mockMacos, 'Antigravity'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+
+        const runtimeDir = path.join(macTmp, 'runtime');
+        const launcherApp = path.join(macTmp, 'Applications', 'Antigravity Pet.app');
+        const env = { ...process.env, AGY_PET_LAUNCHER_APP: launcherApp };
+
+        execFileSync('/bin/bash', [path.join(ROOT, 'install.sh'), '--runtime', runtimeDir, '--app', mockApp, '--no-live'], { env, stdio: 'pipe' });
+        assert.ok(!fs.existsSync(path.join(mockRes, 'app')), 'macOS 安装不得修改官方 Antigravity.app');
+        assert.ok(fs.existsSync(path.join(launcherApp, 'Contents', 'MacOS', 'launcher')));
+        assert.ok(fs.existsSync(path.join(launcherApp, 'Contents', 'Resources', 'antigravity.icns')));
+        execFileSync('/usr/bin/plutil', ['-lint', path.join(launcherApp, 'Contents', 'Info.plist')], { stdio: 'pipe' });
+        execFileSync('/bin/bash', ['-n', path.join(launcherApp, 'Contents', 'MacOS', 'launcher')], { stdio: 'pipe' });
+
+        // Zip-Slip 阻断测试
+        const mockZip = path.join(macTmp, 'pack.zip');
+        execFileSync('python3', ['-c', `import zipfile, sys
+with zipfile.ZipFile(sys.argv[1], 'w') as zf:
+  zf.writestr('webm/sea_lion_dance.webm', b'demo')
+  zf.writestr('../escape.txt', b'bad')`, mockZip], { stdio: 'pipe' });
+        execFileSync('/bin/bash', [path.join(runtimeDir, 'install-full-pack.sh'), '--runtime', runtimeDir, '--zip', mockZip], { env, stdio: 'pipe' });
+        assert.ok(fs.existsSync(path.join(runtimeDir, 'assets', 'webm', 'sea_lion_dance.webm')));
+        assert.ok(!fs.existsSync(path.join(runtimeDir, 'escape.txt')));
+
+        execFileSync('/bin/bash', [path.join(runtimeDir, 'uninstall.sh'), '--runtime', runtimeDir, '--purge'], { env, stdio: 'pipe' });
+        assert.ok(!fs.existsSync(launcherApp), '卸载应移除 Antigravity Pet.app');
+        assert.ok(!fs.existsSync(runtimeDir), '--purge 应清空运行目录');
+      } finally {
+        fs.rmSync(macTmp, { recursive: true, force: true });
+      }
+    });
+  }
+
   await test('中英双语 README 图片与相对链接全部有效，4 组 GIF 魔数与体积合规', () => {
     const gifFiles = [
       'demo-dual-theme.gif',

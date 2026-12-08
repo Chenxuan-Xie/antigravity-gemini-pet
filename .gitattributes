@@ -1,0 +1,8 @@
+# Ensure shell scripts and macOS launchers always preserve LF line endings
+*.sh text eol=lf
+*.command text eol=lf
+*.plist text eol=lf
+
+# Windows batch and VBScript files prefer CRLF
+*.cmd text eol=crlf
+*.vbs text eol=crlf

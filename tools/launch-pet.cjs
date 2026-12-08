@@ -1,14 +1,16 @@
 'use strict';
 /**
- * Antigravity Gemini 娘桌宠 v4.0 — 零改写启动器
+ * Antigravity Gemini 娘桌宠 v4.0 — 跨平台零改写启动器（Windows / macOS）
  *
- * 读取当前 Windows 系统代理，以 `--remote-debugging-port=0 --remote-debugging-address=127.0.0.1`
- * 拉起官方原生 Antigravity.exe（完全不改写 app.asar），并异步拉起 `boot-pet.cjs` 完成自动挂载。
+ * 读取当前系统代理（Windows 注册表 / macOS scutil --proxy），
+ * 以 `--remote-debugging-port=0 --remote-debugging-address=127.0.0.1`
+ * 拉起官方原生 Antigravity（绝不改写 app.asar 或 .app 代码签名），
+ * 并异步拉起 `boot-pet.cjs` 完成自动挂载。
  */
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { resolveResourcesDir, resolveNodeBin } = require('./agy-paths.cjs');
+const { resolveResourcesDir, resolveAppExecutable, resolveNodeBin } = require('./agy-paths.cjs');
 const { getProxyEnvironment, loopbackBypass } = require('./native-proxy.cjs');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -19,16 +21,17 @@ function resolveAntigravityExe() {
     return process.env.AGY_EXE_PATH;
   }
   const resourcesDir = resolveResourcesDir({ refresh: true });
-  const appDir = path.dirname(resourcesDir);
-  const exePath = path.join(appDir, 'Antigravity.exe');
+  const exePath = resolveAppExecutable(resourcesDir);
   if (!fs.existsSync(exePath)) {
-    throw new Error(`未找到 Antigravity.exe（已检查 ${exePath}）。请确认已安装 Antigravity 或设置环境变量 AGY_APP_DIR。`);
+    const hint = process.platform === 'darwin' ? '/Applications/Antigravity.app' : 'Antigravity.exe';
+    throw new Error(`未找到 Antigravity 主程序（已检查 ${exePath}）。请确认已安装 ${hint} 或设置环境变量 AGY_APP_DIR。`);
   }
   return exePath;
 }
 
 function buildLaunchArgs(passthroughArgs = []) {
-  const args = [...passthroughArgs];
+  // 过滤 macOS LaunchServices 可能传入的旧式 -psn_* 参数
+  const args = passthroughArgs.filter((a) => !/^-psn_\d+_\d+$/.test(String(a)));
   const hasDebugPort = args.some((a) => /^--remote-debugging-port(=|$)/i.test(a));
   const hasDebugAddr = args.some((a) => /^--remote-debugging-address(=|$)/i.test(a));
   if (!hasDebugPort) args.unshift('--remote-debugging-port=0');
@@ -36,11 +39,23 @@ function buildLaunchArgs(passthroughArgs = []) {
 
   // 透传系统代理并确保 localhost/127.0.0.1 绕过代理（避免阻断本地素材与 CDP 接口）
   const proxyEnv = getProxyEnvironment(process.env);
-  if (proxyEnv.HTTPS_PROXY || proxyEnv.HTTP_PROXY) {
-    const hasBypass = args.some((a) => /^--proxy-bypass-list=/i.test(a));
-    if (!hasBypass) {
-      args.push(`--proxy-bypass-list=${loopbackBypass()}`);
-    }
+  const servers = [];
+  for (const [protocol, key] of [['http', 'HTTP_PROXY'], ['https', 'HTTPS_PROXY']]) {
+    const raw = String(proxyEnv[key] || '').trim();
+    if (!raw) continue;
+    try {
+      const normalized = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `http://${raw}`;
+      const u = new URL(normalized);
+      if (!u.username && !u.password && u.host) {
+        servers.push(`${protocol}=${u.protocol.replace('socks5h:', 'socks5:')}//${u.host}`);
+      }
+    } catch {}
+  }
+  if (servers.length && !args.some((a) => /^--proxy-server=/i.test(a))) {
+    args.push(`--proxy-server=${servers.join(';')}`);
+  }
+  if (!args.some((a) => /^--proxy-bypass-list=/i.test(a))) {
+    args.push(`--proxy-bypass-list=${loopbackBypass()}`);
   }
   return { args, proxyEnv };
 }
@@ -54,6 +69,7 @@ function launchAntigravityWithPet(passthroughArgs = []) {
     cwd: path.dirname(exePath),
     detached: true,
     stdio: 'ignore',
+    windowsHide: false,
     env: { ...process.env, ...proxyEnv },
   });
   appChild.unref();
@@ -67,7 +83,7 @@ function launchAntigravityWithPet(passthroughArgs = []) {
   });
   bootChild.unref();
 
-  return { exePath, pid: appChild.pid, bootPid: bootChild.pid };
+  return { exePath, pid: appChild.pid, bootPid: bootChild.pid, args };
 }
 
 if (require.main === module) {

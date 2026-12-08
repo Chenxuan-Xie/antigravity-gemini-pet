@@ -11,7 +11,8 @@
   <img src="https://img.shields.io/badge/animations-106%20HD%20WebM%20(18%20Core%20Bundled)-ec4899?style=flat-square" alt="106 HD WebMs" />
   <img src="https://img.shields.io/badge/video-720p%2024fps%20VP9--Alpha-06b6d4?style=flat-square" alt="720p 24fps VP9-Alpha" />
   <img src="https://img.shields.io/badge/app.asar-Zero--Patch-10b981?style=flat-square" alt="Zero app.asar Patch" />
-  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4?style=flat-square" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/Windows-10%2F11-0078d4?style=flat-square" alt="Windows 10/11" />
+  <img src="https://img.shields.io/badge/macOS-12%2B%20Beta-1f2937?style=flat-square&logo=apple" alt="macOS 12+ Beta" />
   <img src="https://img.shields.io/badge/node-%3E%3D22-339933?style=flat-square" alt="Node.js 22+" />
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
 </p>
@@ -76,33 +77,32 @@
 
 ### Requirements
 
-- **OS**: Windows 10 / 11
+- **OS**: **Windows 10 / 11** or **macOS 12+ (Apple Silicon / Intel)**
 - **Host App**: Google Antigravity 2.0
-- **Runtime**: [Node.js 22 LTS+](https://nodejs.org/) (zero external npm dependencies; e.g. `winget install OpenJS.NodeJS.LTS`)
+- **Runtime**: [Node.js 22 LTS+](https://nodejs.org/) (zero external npm dependencies; Windows: `winget install OpenJS.NodeJS.LTS`, macOS: `brew install node@22`)
 
-### Option A: One-Line Online Install (PowerShell)
+### Download by Platform ([GitHub Releases](https://github.com/Chenxuan-Xie/antigravity-gemini-pet/releases))
 
-Installs to `~/.gemini/antigravity-gemini-pet` with the **18 Core HD animations** bundled:
+| Platform | Package | How to Install |
+| :--- | :--- | :--- |
+| **🪟 Windows 10 / 11** | `antigravity-gemini-pet-windows-v4.0.0.zip` | Unzip and double-click **`双击一键安装.cmd`** (or run `install.ps1`) |
+| **🍎 macOS 12+ (Beta)** | `antigravity-gemini-pet-macos-v4.0.0.tar.gz` | Extract and run **`bash ./install.sh`** (launches via `~/Applications/Antigravity Pet.app`) |
+
+### Or One-Line Online Install
 
 ```powershell
+# Windows (PowerShell)
 irm https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-online.ps1 | iex
 ```
 
-### Option B: Clone or Download ZIP
-
-```powershell
-git clone https://github.com/Chenxuan-Xie/antigravity-gemini-pet.git
-cd antigravity-gemini-pet
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+```bash
+# macOS (Terminal — zero Antigravity.app code-signature modification)
+curl -fsSL https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-online.sh | bash
 ```
 
-Add `-WithFullPack` to install the full **106-action HD pack (~356 MB)** in one go:
+*(Append `-WithFullPack` on Windows or `--with-full-pack` on macOS to also download the 106-action HD pack during local install.)*
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithFullPack
-```
-
-> **What the installer does**: Copies the standalone runtime (preserving any existing preferences and extra `.webm` packs), backs up your Desktop / Start Menu `Antigravity.lnk` byte-for-byte before wrapping it with a silent launcher (`--remote-debugging-port=0 --remote-debugging-address=127.0.0.1`), skips shortcuts already managed by the full suite, and hot-injects immediately if Antigravity already has CDP open.
+> **What the installer does**: Copies the standalone runtime to `~/.gemini/antigravity-gemini-pet` (preserving existing prefs & extra `.webm` files). On **Windows**, backs up and wraps `Antigravity.lnk` byte-for-byte. On **macOS**, leaves `/Applications/Antigravity.app` completely untouched (preserving Apple's code signature) and generates a standalone **`~/Applications/Antigravity Pet.app`** launcher.
 
 ---
 
@@ -111,11 +111,15 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -WithFullPack
 Download all **106 native 720p 24fps VP9-Alpha WebM animations** (`~356 MB`, hosted on [Release `pet-pack-v4.0`](https://github.com/Chenxuan-Xie/antigravity-enhancement-suite/releases/tag/pet-pack-v4.0)). The script automatically detects both standalone (`~/.gemini/antigravity-gemini-pet`) and full-suite (`~/.gemini/antigravity-suite`) installs:
 
 ```powershell
-# Online install
+# Windows (PowerShell)
 irm https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-full-pack.ps1 | iex
+# Offline: powershell -ExecutionPolicy Bypass -File .\install-full-pack.ps1 -ZipPath "D:\Downloads\gemini-pet-v4-106-hd-pack.zip"
+```
 
-# Offline install (if you downloaded the ZIP manually)
-powershell -ExecutionPolicy Bypass -File .\install-full-pack.ps1 -ZipPath "D:\Downloads\gemini-pet-v4-106-hd-pack.zip"
+```bash
+# macOS (Terminal)
+curl -fsSL https://raw.githubusercontent.com/Chenxuan-Xie/antigravity-gemini-pet/main/install-full-pack.sh | bash
+# Offline: bash ./install-full-pack.sh --zip ~/Downloads/gemini-pet-v4-106-hd-pack.zip
 ```
 
 > New animations are picked up automatically within **45 seconds** without restarting Antigravity (or right-click Gemini-chan → **Rescan Assets** to refresh immediately).
@@ -167,11 +171,13 @@ Drop any transparent **VP9-Alpha `.webm`** file (`[a-z0-9_-].webm`) into `~/.gem
 - **Zero telemetry**: No outbound requests during runtime.
 
 ```powershell
-# Uninstall (stops standalone server & restores original shortcuts; keeps prefs and 106-pack assets)
+# Windows: uninstall (keeps prefs & 106-pack assets; add -Purge to delete all)
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
+```
 
-# Complete removal (also deletes preferences and all downloaded assets)
-powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -Purge
+```bash
+# macOS: uninstall (removes Antigravity Pet.app; add --purge to delete all)
+bash ~/.gemini/antigravity-gemini-pet/uninstall.sh
 ```
 
 ---
